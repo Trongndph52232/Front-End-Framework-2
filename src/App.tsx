@@ -1,6 +1,17 @@
 import { Toaster } from "react-hot-toast";
-import { Link } from "react-router-dom";
+import { Link, Routes, Route } from "react-router-dom";
+import Lab1 from "./labs/Lab1";
+import Lab2 from "./labs/Lab2";
 
+function Home() {
+  return (
+    <div className="max-w-6xl mx-auto mt-10 px-4 text-center">
+      <h1 className="text-4xl font-bold mb-4">
+        Chào mừng đến với WEB2091
+      </h1>
+    </div>
+  );
+}
 function App() {
   return (
     <>
@@ -34,9 +45,11 @@ function App() {
       </nav>
 
       {/* MAIN CONTENT */}
-      <div className="max-w-6xl mx-auto mt-10 px-4 text-center">
-        <h1 className="text-4xl font-bold mb-4">Chào mừng đến với WEB2091</h1>
-      </div>
+     <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/lab1" element={<Lab1 />} />
+        <Route path="/lab2" element={<Lab2 />} />
+      </Routes>
 
       <Toaster />
     </>
