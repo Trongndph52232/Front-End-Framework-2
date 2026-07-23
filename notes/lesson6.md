@@ -36,7 +36,7 @@ Ví dụ body:
   "title": "Naruto Updated",
   "author": "Kishimoto",
   "description": "New description",
-  "image": "https://..."
+  "cover": "https://..."
 }
 ```
 

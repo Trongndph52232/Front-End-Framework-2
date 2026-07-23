@@ -2,7 +2,10 @@ import { Toaster } from "react-hot-toast";
 import { Link, Routes, Route } from "react-router-dom";
 import Lab1 from "./labs/Lab1";
 import Lab2 from "./labs/Lab2";
-
+import Lab3 from "./labs/Lab3";
+import Lab4 from "./labs/Lab4";
+import Lab5 from "./labs/Lab5";
+import Lab6 from "./labs/Lab6";
 function Home() {
   return (
     <div className="max-w-6xl mx-auto mt-10 px-4 text-center">
@@ -49,6 +52,10 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/lab1" element={<Lab1 />} />
         <Route path="/lab2" element={<Lab2 />} />
+        <Route path="/lab3" element={<Lab3 />} />
+        <Route path="/lab4" element={<Lab4 />} />
+        <Route path="/lab5" element={<Lab5 />} />
+        <Route path="/lab6" element={<Lab6 />} />
       </Routes>
 
       <Toaster />

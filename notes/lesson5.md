@@ -1,6 +1,6 @@
 # Ant Design + React + React Query
 
-# Lesson 5 – Hiển thị danh sách truyện với useQuery + Table AntD
+# Lesson 5 – Thêm truyện tranh với useMutation + Axios
 
 ---
 
@@ -8,222 +8,296 @@
 
 Trong bài này chúng ta sẽ học:
 
-- useQuery trong React Query
-- Gọi API GET danh sách truyện
-- Hiển thị dữ liệu với Table Ant Design
-- Xử lý loading & error
-- Mapping dữ liệu vào columns
-- Kết hợp React Query + Table
+- Mutation trong React Query
+- Gọi API bằng Axios
+- Kết hợp Ant Design Form + React Query
+- Ví dụ thêm truyện tranh
+- Xử lý loading khi submit
+- Bài tập thực hành
 
 ---
 
-# 1. useQuery là gì?
+# 2. Khi nào dùng useMutation?
 
-`useQuery` dùng để **lấy dữ liệu từ API (GET)**.
+Trong React Query có hai loại hook chính:
 
-Khác với `useMutation` (Lesson 4), `useQuery` sẽ:
+| Hook        | Mục đích          |
+| ----------- | ----------------- |
+| useQuery    | Lấy dữ liệu (GET) |
+| useMutation | Thay đổi dữ liệu  |
 
-- Tự động gọi API
-- Cache dữ liệu
-- Tự động refetch
-- Quản lý loading & error
+useMutation dùng cho:
 
----
+- POST
+- PUT
+- PATCH
+- DELETE
 
-# 2. Cách dùng cơ bản
+Ví dụ:
 
-```tsx
-useQuery({
-  queryKey: ["stories"],
-  queryFn: fetchStories,
-});
+```id="mutation-example"
+useMutation({
+  mutationFn: createStory
+})
 ```
 
 ---
 
-# 3. API lấy danh sách truyện
+# 3. API thêm truyện tranh
 
-GET http://localhost:3000/stories
+Giả sử API:
+
+```
+POST http://localhost:3000/stories
+```
+
+Body dữ liệu:
+
+```json
+{
+  "title": "Naruto",
+  "author": "Masashi Kishimoto",
+  "cover": "https://image.com/naruto.jpg",
+  "description": "Truyện hải tặc"
+}
+```
 
 ---
 
-# 4. Ví dụ hoàn chỉnh
+# 4. Form thêm truyện tranh
+
+Chúng ta sẽ:
+
+- dùng **Ant Design Form**
+- gọi API bằng **Axios**
+- sử dụng **useMutation**
+
+---
+
+# 5. Ví dụ hoàn chỉnh
 
 ```tsx
-import { Table, Image, Spin } from "antd";
-import { useQuery } from "@tanstack/react-query";
+import { Form, Input, Button } from "antd";
+import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
+import toast from "react-hot-toast";
 
-const StoryList = () => {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["stories"],
-    queryFn: async () => {
-      const res = await axios.get("http://localhost:3000/stories");
+const AddStory = () => {
+  const mutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await axios.post("http://localhost:3000/stories", data);
+
       return res.data;
+    },
+
+    onSuccess: () => {
+      toast.success("Thêm truyện thành công");
+    },
+
+    onError: () => {
+      toast.error("Có lỗi xảy ra");
     },
   });
 
-  const columns = [
-    {
-      title: "ID",
-      dataIndex: "id",
-    },
-    {
-      title: "Ảnh",
-      dataIndex: "image",
-      render: (url: string) => <Image src={url} width={60} />,
-    },
-    {
-      title: "Tên truyện",
-      dataIndex: "title",
-    },
-    {
-      title: "Tác giả",
-      dataIndex: "author",
-    },
-    {
-      title: "Mô tả",
-      dataIndex: "description",
-    },
-  ];
+  const onFinish = (values: any) => {
+    mutation.mutate(values);
+  };
 
-  if (isLoading) return <Spin />;
+  return (
+    <Form layout="vertical" onFinish={onFinish} style={{ maxWidth: 500 }}>
+      <Form.Item
+        label="Tên truyện"
+        name="title"
+        rules={[{ required: true, message: "Nhập tên truyện" }]}
+      >
+        <Input />
+      </Form.Item>
 
-  if (isError) return <p>Lỗi khi tải dữ liệu</p>;
+      <Form.Item label="Tác giả" name="author">
+        <Input />
+      </Form.Item>
 
-  return <Table columns={columns} dataSource={data} />;
+      <Form.Item label="Image URL" name="cover">
+        <Input />
+      </Form.Item>
+
+      <Form.Item label="Mô tả" name="description">
+        <Input.TextArea rows={4} />
+      </Form.Item>
+
+      <Button type="primary" htmlType="submit" loading={mutation.isPending}>
+        Thêm truyện
+      </Button>
+    </Form>
+  );
 };
 
-export default StoryList;
+export default AddStory;
 ```
 
 ---
 
-# 5. Bài tập thực hành
+# 6. Giải thích code
+
+## useMutation
+
+```tsx
+const mutation = useMutation({
+  mutationFn: async (data) => {...}
+});
+```
+
+`mutationFn` là hàm thực hiện gọi API.
 
 ---
 
-## Bài 1 – Hiển thị cột Created At
-
-Thêm cột hiển thị ngày tạo của truyện trong Table.
-
-### Yêu cầu:
-
-- Hiển thị thêm cột `Created At`
-- Format ngày theo dạng: `dd/mm/yyyy`
-
-### Gợi ý:
-
-Thêm column:
+## Axios POST
 
 ```tsx
+axios.post("http://localhost:3000/stories", data);
+```
+
+Axios sẽ gửi dữ liệu lên server.
+
+---
+
+## mutate
+
+```tsx
+mutation.mutate(values);
+```
+
+Gửi dữ liệu form tới API.
+
+---
+
+## loading khi submit
+
+```tsx
+loading={mutation.isPending}
+```
+
+Khi đang gọi API:
+
+→ nút submit sẽ hiển thị loading.
+
+---
+
+# 7. Flow hoạt động
+
+Luồng hoạt động của form:
+
+```
+User nhập form
+      ↓
+Submit form
+      ↓
+onFinish
+      ↓
+mutation.mutate()
+      ↓
+Axios POST API
+      ↓
+onSuccess / onError
+```
+
+---
+
+# 8. Dữ liệu gửi lên server
+
+Ví dụ khi submit form:
+
+```json
 {
-  title: "Created At",
-  dataIndex: "createdAt",
-  render: (date: string) => new Date(date).toLocaleDateString("vi-VN")
+  "title": "One Piece",
+  "author": "Oda",
+  "cover": "https://img.com/op.jpg",
+  "description": "Truyện hải tặc"
 }
 ```
 
 ---
 
-## Bài 2 – Thêm cột Action (Xóa)
+# 9. Ưu điểm của React Query Mutation
 
-Thêm cột chứa nút **Xóa truyện**.
-
-### Yêu cầu:
-
-- Mỗi dòng có 1 nút "Xóa"
-- Click → gọi API DELETE
-- Xóa thành công → cập nhật lại danh sách
-
-### Gợi ý:
-
-Tạo button trong column:
-
-```tsx
-{
-  title: "Action",
-  render: (_, record) => (
-    <button onClick={() => handleDelete(record.id)}>
-      Xóa
-    </button>
-  )
-}
-```
-
-Hàm gọi API:
-
-```tsx
-const handleDelete = async (id: number) => {
-  await axios.delete(`http://localhost:3000/stories/${id}`);
-};
-```
-
-👉 Nâng cao: dùng `useMutation` + `invalidateQueries`
+| Feature        | Lợi ích            |
+| -------------- | ------------------ |
+| loading state  | không cần useState |
+| error handling | xử lý lỗi dễ       |
+| async API      | code gọn           |
+| retry          | tự retry request   |
 
 ---
 
-## Bài 3 – Thêm phân trang (Pagination)
+# 10. Bài tập thực hành
 
-Thêm phân trang cho Table.
+## Bài 1
 
-### Yêu cầu:
+Tạo **Form thêm danh mục truyện**
 
-- Mỗi trang hiển thị 5 bản ghi
-- Có thể chuyển trang
+Field:
 
-### Gợi ý:
+- Title (required)
+- Description (Input.TextArea)
+- Active (Checkbox)
 
-```tsx
-<Table pagination={{ pageSize: 5 }} />
+Submit → gọi **Axios POST API**
+
+```
+POST /categories
 ```
 
 ---
 
-## Bài 4 – Reload danh sách sau khi thêm truyện
+## Bài 2
 
-Sau khi thêm truyện ở Lesson 4 → danh sách tự động cập nhật.
+Thay **any** thành type/interface tương ứng Story
 
-### Yêu cầu:
-
-- Không cần reload trang
-- Table tự cập nhật dữ liệu mới
-
-### Gợi ý:
-
-Sử dụng `queryClient.invalidateQueries`
-
-```tsx
-import { useQueryClient } from "@tanstack/react-query";
-
-const queryClient = useQueryClient();
-
-queryClient.invalidateQueries({ queryKey: ["stories"] });
 ```
-
-👉 Gọi trong `onSuccess` của `useMutation`
+data: any
+values: any
+```
 
 ---
 
-## Bài 5 (Nâng cao) – Tìm kiếm truyện
+## Bài 3
 
-Thêm chức năng search theo tên truyện.
+Hiển thị **loading khi submit**
 
-### Yêu cầu:
+Sử dụng:
 
-- Input tìm kiếm
-- Lọc danh sách theo title
-
-### Gợi ý:
-
-```tsx
-const filteredData = data?.filter((item: any) =>
-  item.title.toLowerCase().includes(keyword.toLowerCase()),
-);
 ```
+mutation.isPending
+```
+
+---
+
+## Bài 4 (Nâng cao)
+
+Hiển thị danh sách để chọn 1 danh mục khi thêm truyện mới.
+
+- Call API GET /categories để lấy danh sách
+- Đưa dữ liệu categories vào options của Select
+
+Sử dụng:
+
+```
+Select options: [
+    {
+        value: categoryId,
+        label: categoryTitle
+    }
+]
+```
+
+---
 
 # Tổng kết
 
-- useQuery giúp gọi API GET
-- Table AntD giúp hiển thị dữ liệu đẹp
-- Kết hợp giúp xây dựng UI nhanh và clean
+Trong bài này bạn đã học:
+
+- React Query Mutation
+- useMutation
+- Gọi API bằng Axios
+- Kết hợp Ant Design Form
+- Submit dữ liệu lên server
